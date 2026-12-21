@@ -1,0 +1,31 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id             String        @id @default(cuid())
+  pointsBalance  Int           @default(0)
+  creditsBalance Int           @default(0)
+  claims         CreditClaim[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model CreditClaim {
+  id             String   @id @default(cuid())
+  accountId      String
+  account        Account  @relation(fields: [accountId], references: [id])
+  pointsSpent    Int
+  creditsAwarded Int
+  createdAt      DateTime @default(now())
+
+  @@index([accountId])
+}
